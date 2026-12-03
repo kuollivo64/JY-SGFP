@@ -10,19 +10,14 @@ namespace JY_SGFP.Application.Services;
 
 public sealed class ExchangeRateService(
     IExchangeRateProvider exchangeRateProvider,
-    IExchangeRateRepository exchangeRateRepository,
-    TimeZoneInfo timeZone)
+    IExchangeRateRepository exchangeRateRepository)
 {
     private const short Usd = 2;
     private const short Bob = 1;
 
-    private DateOnly GetToday()
+    private static DateOnly GetToday()
     {
-        var localTime = TimeZoneInfo.ConvertTime(
-            DateTimeOffset.UtcNow,
-            timeZone);
-
-        return DateOnly.FromDateTime(localTime.DateTime);
+        return DateOnly.FromDateTime(DateTime.UtcNow);
     }
 
     public async Task<ExchangeRateDto> GetCurrentRateAsync(
@@ -37,18 +32,8 @@ public sealed class ExchangeRateService(
                     "BOB",
                     cancellationToken);
 
-            var localTimestamp = TimeZoneInfo.ConvertTime(
-                external.Timestamp,
-                timeZone);
-
             var rateDate = DateOnly.FromDateTime(
-                localTimestamp.DateTime);
-
-            //if (rateDate != GetToday())
-            //{
-            //    throw new ExchangeRateProviderException(
-            //        "La cotización no corresponde al día actual.");
-            //}
+                external.Timestamp.DateTime);
 
             var rate = decimal.Round(
                 external.Rate,
@@ -82,21 +67,13 @@ public sealed class ExchangeRateService(
     {
         var today = GetToday();
 
-        // Buscar respaldo del día actual
+        // Buscar respaldo del día actual en UTC
         var exchangeRate =
             await exchangeRateRepository.GetByDateAsync(
                 Usd,
                 Bob,
                 today,
                 cancellationToken);
-
-        //// Si no existe, buscar respaldo del día anterior
-        //exchangeRate ??=
-        //    await exchangeRateRepository.GetByDateAsync(
-        //        Usd,
-        //        Bob,
-        //        today.AddDays(-1),
-        //        cancellationToken);
 
         if (exchangeRate is null)
         {
@@ -138,14 +115,10 @@ public sealed class ExchangeRateService(
                 "BOB",
                 cancellationToken);
 
-        var localTimestamp = TimeZoneInfo.ConvertTime(
-            external.Timestamp,
-            timeZone);
-
         var rateDate = DateOnly.FromDateTime(
-            localTimestamp.DateTime);
+            external.Timestamp.DateTime);
 
-        if (rateDate != GetToday())
+        if (rateDate != today)
         {
             throw new ExchangeRateProviderException(
                 "La cotización recibida no corresponde al día actual.");
