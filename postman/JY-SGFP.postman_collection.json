@@ -1,0 +1,205 @@
+{
+  "info": {
+    "_postman_id": "866dc936-8202-4f7a-a82a-77dbaba6dc9e",
+    "name": "JY-SGFP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "23349270"
+  },
+  "item": [
+    {
+      "name": "CasoUso-1",
+      "item": [
+        {
+          "name": "/api/v1/incomes",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"personId\": 1,\r\n    \"amount\": 6500.00,\r\n    \"description\": \"Sueldo mensual de diciembre\",\r\n    \"receivedDate\": \"2026-12-02\",\r\n    \"origin\": \"Sueldo\",\r\n    \"currency\": 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://jy-sgfp.onrender.com/api/v1/incomes",
+              "protocol": "https",
+              "host": [
+                "jy-sgfp",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "incomes"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CasoUso-2",
+      "item": [
+        {
+          "name": "/api/v1/transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jy-sgfp.onrender.com/api/v1/transactions?personId=1",
+              "protocol": "https",
+              "host": [
+                "jy-sgfp",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "personId",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CasoUso-3",
+      "item": [
+        {
+          "name": "/api/v1/transactions/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jy-sgfp.onrender.com/api/v1/transactions/1",
+              "protocol": "https",
+              "host": [
+                "jy-sgfp",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transactions",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CasoUso-4",
+      "item": [
+        {
+          "name": "/api/rates/USD/BOB/latest",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://hexarate.paikama.co/api/rates/USD/BOB/latest",
+              "protocol": "https",
+              "host": [
+                "hexarate",
+                "paikama",
+                "co"
+              ],
+              "path": [
+                "api",
+                "rates",
+                "USD",
+                "BOB",
+                "latest"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "/api/v1/exchange-rates/latest",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jy-sgfp.onrender.com/api/v1/exchange-rates/latest",
+              "protocol": "https",
+              "host": [
+                "jy-sgfp",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "exchange-rates",
+                "latest"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CasoUso-5",
+      "item": [
+        {
+          "name": "/api/v1/reports/balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jy-sgfp.onrender.com/api/v1/reports/balance?personId=1&startDate=2025-12-01&endDate=2026-12-31&currency=1",
+              "protocol": "https",
+              "host": [
+                "jy-sgfp",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "balance"
+              ],
+              "query": [
+                {
+                  "key": "personId",
+                  "value": "1"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2025-12-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "currency",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
