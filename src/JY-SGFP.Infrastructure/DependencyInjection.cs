@@ -60,14 +60,23 @@ public static class DependencyInjection
 
                 client.Timeout = TimeSpan.FromSeconds(
                     options.TimeoutSeconds);
+
+                // Identificación de nuestra aplicación
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                    "JY-SGFP/1.0");
+
+                // Formato esperado de respuesta
+                client.DefaultRequestHeaders.Accept.ParseAdd(
+                    "application/json");
             })
             .AddStandardResilienceHandler();
 
         // Actualización automática
         services.AddHostedService<ExchangeRateBackgroundService>();
-        services.AddScoped<IPersonRepository,PersonRepository>();
-        services.AddScoped<IConceptRepository,ConceptRepository>();
-        services.AddScoped<ITransactionRepository,TransactionRepository>();
+
+        services.AddScoped<IPersonRepository, PersonRepository>();
+        services.AddScoped<IConceptRepository, ConceptRepository>();
+        services.AddScoped<ITransactionRepository, TransactionRepository>();
 
         return services;
     }
