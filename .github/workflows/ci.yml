@@ -40,6 +40,15 @@ jobs:
           --collect "XPlat Code Coverage"
           --results-directory TestResults
 
+      - name: Generate coverage report
+        if: always() && hashFiles('TestResults/**/coverage.cobertura.xml') != ''
+        uses: danielpalme/ReportGenerator-GitHub-Action@5.6.1
+        with:
+          reports: 'TestResults/**/coverage.cobertura.xml'
+          targetdir: 'TestResults/CoverageReport'
+          reporttypes: 'Html;TextSummary'
+          assemblyfilters: '+JY-SGFP.*;-JY-SGFP.UnitTests;-JY-SGFP.IntegrationTests'
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
