@@ -1,0 +1,49 @@
+name: JY-SGFP CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore JY-SGFP.slnx
+
+      - name: Build
+        run: dotnet build JY-SGFP.slnx -c Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test JY-SGFP.slnx
+          -c Release
+          --no-build
+          --no-restore
+          --logger "trx;LogFilePrefix=test-results"
+          --collect "XPlat Code Coverage"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/
+          retention-days: 7

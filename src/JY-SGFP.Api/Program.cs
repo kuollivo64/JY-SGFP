@@ -120,9 +120,3 @@ app.Run();
 public partial class Program
 {
 }
-
-//app.MapGet("/diagnostics/exception", () =>
-//{
-//    throw new InvalidOperationException(
-//        "Este es un detalle interno que no debe exponerse.");
-//});

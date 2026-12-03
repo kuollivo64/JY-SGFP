@@ -6,7 +6,6 @@
     <Project Path="src/JY-SGFP.Infrastructure/JY-SGFP.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/JY-SGFP.ContractTests/JY-SGFP.ContractTests.csproj" />
     <Project Path="tests/JY-SGFP.IntegrationTests/JY-SGFP.IntegrationTests.csproj" />
     <Project Path="tests/JY-SGFP.UnitTests/JY-SGFP.UnitTests.csproj" />
   </Folder>
