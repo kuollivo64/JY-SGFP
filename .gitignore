@@ -1,0 +1,21 @@
+# Variables y secretos locales
+.env
+.env.*
+!.env.example
+
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# Resultados de pruebas
+**/TestResults/
+**/coverage/
+**/coverage.cobertura.xml
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build
+**/bin/
+**/obj/
