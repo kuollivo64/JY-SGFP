@@ -3,13 +3,15 @@ using System.Text.Json;
 using JY_SGFP.Application.DTOs.ExchangeRates;
 using JY_SGFP.Application.Exceptions;
 using JY_SGFP.Application.Ports;
+using Microsoft.Extensions.Logging;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
 
 namespace JY_SGFP.Infrastructure.ExchangeRates;
 
 public sealed class ExchangeRateProviderAdapter(
-    HttpClient httpClient)
+    HttpClient httpClient,
+    ILogger<ExchangeRateProviderAdapter> logger)
     : IExchangeRateProvider
 {
     public async Task<ProviderExchangeRateDto> GetRateAsync(
@@ -17,14 +19,24 @@ public sealed class ExchangeRateProviderAdapter(
         string targetCurrency,
         CancellationToken cancellationToken = default)
     {
+        var endpoint =
+            $"api/rates/{baseCurrency}/{targetCurrency}/latest";
+
         try
         {
-            var endpoint =
-                $"api/rates/{baseCurrency}/{targetCurrency}/latest";
+            logger.LogInformation(
+                "Consultando HexaRate. BaseUrl: {BaseUrl}. Endpoint: {Endpoint}",
+                httpClient.BaseAddress,
+                endpoint);
 
             using var response = await httpClient.GetAsync(
                 endpoint,
                 cancellationToken);
+
+            logger.LogInformation(
+                "Respuesta HTTP de HexaRate. StatusCode: {StatusCode}. ContentType: {ContentType}",
+                (int)response.StatusCode,
+                response.Content.Headers.ContentType?.MediaType);
 
             response.EnsureSuccessStatusCode();
 
@@ -41,6 +53,14 @@ public sealed class ExchangeRateProviderAdapter(
             }
 
             var data = result.Data;
+
+            logger.LogInformation(
+                "Datos recibidos de HexaRate. Base: {BaseCurrency}. Target: {TargetCurrency}. Rate: {Rate}. Unit: {Unit}. Timestamp: {Timestamp}",
+                data.Base,
+                data.Target,
+                data.Mid,
+                data.Unit,
+                data.Timestamp);
 
             if (data.Mid <= 0 ||
                 data.Unit != 1 ||
@@ -63,17 +83,35 @@ public sealed class ExchangeRateProviderAdapter(
                     "Las monedas recibidas no coinciden.");
             }
 
+            logger.LogInformation(
+                "Cotización de HexaRate obtenida correctamente.");
+
             return new ProviderExchangeRateDto(
                 baseCurrency,
                 targetCurrency,
                 data.Mid,
                 data.Timestamp);
         }
-        catch (OperationCanceledException)
+        catch (ExchangeRateProviderException exception)
+        {
+            logger.LogWarning(
+                exception,
+                "Error de validación en la respuesta de HexaRate. Endpoint: {Endpoint}",
+                endpoint);
+
+            throw;
+        }
+        catch (OperationCanceledException exception)
             when (!cancellationToken.IsCancellationRequested)
         {
+            logger.LogWarning(
+                exception,
+                "Tiempo de espera agotado consultando HexaRate. Endpoint: {Endpoint}",
+                endpoint);
+
             throw new ExchangeRateProviderException(
-                "Tiempo de espera agotado.");
+                "Tiempo de espera agotado.",
+                exception);
         }
         catch (Exception exception)
             when (exception is HttpRequestException
@@ -82,6 +120,12 @@ public sealed class ExchangeRateProviderAdapter(
                 or BrokenCircuitException
                 or NotSupportedException)
         {
+            logger.LogError(
+                exception,
+                "Error consultando HexaRate. Endpoint: {Endpoint}. ExceptionType: {ExceptionType}",
+                endpoint,
+                exception.GetType().Name);
+
             throw new ExchangeRateProviderException(
                 "El proveedor HexaRate no está disponible.",
                 exception);
