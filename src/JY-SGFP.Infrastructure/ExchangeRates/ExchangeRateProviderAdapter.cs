@@ -38,6 +38,23 @@ public sealed class ExchangeRateProviderAdapter(
                 (int)response.StatusCode,
                 response.Content.Headers.ContentType?.MediaType);
 
+            if (!response.IsSuccessStatusCode)
+            {
+                var responseBody = await response.Content
+                    .ReadAsStringAsync(cancellationToken);
+
+                logger.LogWarning(
+                    "HexaRate rechazó la solicitud. " +
+                    "StatusCode: {StatusCode}. " +
+                    "Server: {Server}. " +
+                    "ResponseBody: {ResponseBody}",
+                    (int)response.StatusCode,
+                    response.Headers.Server.ToString(),
+                    responseBody.Length > 2000
+                        ? responseBody[..2000]
+                        : responseBody);
+            }
+
             response.EnsureSuccessStatusCode();
 
             var result = await response.Content
